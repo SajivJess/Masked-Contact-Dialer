@@ -1,0 +1,89 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.example.masked_contact_dialer">
+
+    <!-- Permission to directly place phone calls (ACTION_CALL mode) -->
+    <uses-permission android:name="android.permission.CALL_PHONE" />
+    
+    <!-- Permission to read phone state -->
+    <uses-permission android:name="android.permission.READ_PHONE_STATE" />
+    
+    <!-- Permission to read call log -->
+    <uses-permission android:name="android.permission.READ_CALL_LOG" />
+    
+    <!-- Permission to manage calls -->
+    <uses-permission android:name="android.permission.MANAGE_OWN_CALLS" />
+
+    <!-- Permission for biometric authentication -->
+    <uses-permission android:name="android.permission.USE_BIOMETRIC" />
+    
+    <!-- Permission to draw overlay windows on top of other apps -->
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+
+    <application
+        android:label="Masked Contact Dialer"
+        android:name="${applicationName}"
+        android:icon="@mipmap/ic_launcher">
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:launchMode="singleTop"
+            android:theme="@style/LaunchTheme"
+            android:configChanges="orientation|keyboardHidden|keyboard|screenSize|smallestScreenSize|locale|layoutDirection|fontScale|screenLayout|density|uiMode"
+            android:hardwareAccelerated="true"
+            android:windowSoftInputMode="adjustResize">
+            <meta-data
+                android:name="io.flutter.embedding.android.NormalTheme"
+                android:resource="@style/NormalTheme" />
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+        
+        <!-- Call Activity for in-app calling UI -->
+        <activity
+            android:name=".CallActivity"
+            android:exported="false"
+            android:launchMode="singleInstance"
+            android:theme="@style/NormalTheme"
+            android:showWhenLocked="true"
+            android:turnScreenOn="true" />
+        
+        <!-- InCallService for handling calls -->
+        <service
+            android:name=".CallService"
+            android:permission="android.permission.BIND_INCALL_SERVICE"
+            android:exported="true">
+            <meta-data
+                android:name="android.telecom.IN_CALL_SERVICE_UI"
+                android:value="true" />
+            <intent-filter>
+                <action android:name="android.telecom.InCallService" />
+            </intent-filter>
+        </service>
+        
+        <!-- Overlay Service for showing custom UI on top of system dialer -->
+        <service
+            android:name=".OverlayService"
+            android:exported="false" />
+        
+        <meta-data
+            android:name="flutterEmbedding"
+            android:value="2" />
+    </application>
+
+    <queries>
+        <!-- Required for url_launcher to query for dialer/call apps -->
+        <intent>
+            <action android:name="android.intent.action.DIAL" />
+            <data android:scheme="tel" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.CALL" />
+            <data android:scheme="tel" />
+        </intent>
+        <intent>
+            <action android:name="android.telecom.InCallService" />
+        </intent>
+    </queries>
+</manifest>
